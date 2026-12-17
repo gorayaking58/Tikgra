@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ur"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TikGrab - TikTok Video & Audio Downloader</title>
+<meta name="description" content="TikTok video ka link paste karein aur video ya MP3 audio download karein.">
+<style>
+body{font-family:system-ui,sans-serif;background:#0f1115;color:#eee;margin:0;display:flex;justify-content:center}
+main{width:100%;max-width:520px;padding:32px 16px}
+h1{text-align:center}
+input{width:100%;padding:14px;border-radius:10px;border:1px solid #333;background:#1a1d24;color:#fff;box-sizing:border-box;font-size:16px}
+.row{display:flex;gap:10px;margin-top:12px}
+button{flex:1;padding:14px;border:0;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer;background:#fe2c55;color:#fff}
+button.alt{background:#25f4ee;color:#000}
+button:disabled{opacity:.5}
+#msg{margin-top:14px;text-align:center;min-height:24px}
+small{display:block;margin-top:28px;color:#888;text-align:center;line-height:1.6}
+</style></head><body><main>
+<h1>TikGrab</h1>
+<input id="url" placeholder="TikTok link yahan paste karein" inputmode="url">
+<div class="row">
+<button id="v" onclick="go('video')">Video</button>
+<button id="a" class="alt" onclick="go('audio')">Audio (MP3)</button>
+</div>
+<div id="msg"></div>
+<small>Sirf apni ya ijazat wali videos download karein. Creator ke haqooq ka ehtram karein.<br>
+Ye site TikTok se affiliated nahi hai. Takedown request: your-email@example.com</small>
+</main>
+<script>
+async function go(mode){
+  const url=document.getElementById('url').value.trim(), m=document.getElementById('msg');
+  const btns=document.querySelectorAll('button');
+  if(!url){m.textContent='Pehle link daalein';return}
+  btns.forEach(b=>b.disabled=true); m.textContent='Process ho raha hai...';
+  try{
+    const r=await fetch('/api/download',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url,mode})});
+    if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.error||'Error aaya (rate limit ho sakta hai)')}
+    const b=await r.blob(), a=document.createElement('a');
+    a.href=URL.createObjectURL(b); a.download='tikgrab.'+(mode==='audio'?'mp3':'mp4'); a.click();
+    m.textContent='Download shuru ho gaya ✅';
+  }catch(e){m.textContent=e.message}
+  btns.forEach(b=>b.disabled=false);
+}
+</script></body></html>
